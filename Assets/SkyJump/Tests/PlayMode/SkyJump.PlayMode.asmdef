@@ -1,0 +1,5 @@
+{
+    "name": "SkyJump.PlayMode",
+    "references": ["SkyJump", "UnityEngine.UI"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,5 @@
+{
+    "name": "SkyJump",
+    "rootNamespace": "SkyJump",
+    "references": ["UnityEngine.UI"]
+}
