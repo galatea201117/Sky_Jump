@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -53,6 +53,7 @@ namespace V2.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(.07f, .12f, .16f);
             cam.transform.position = new Vector3(0f, 0f, -10f);
+            shellCam.AddComponent<AudioListener>();
             AddEventSystem();
             EditorSceneManager.SaveScene(shell, "Assets/Scenes/Shell.unity");
 

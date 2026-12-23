@@ -15,7 +15,7 @@ namespace SkyJump
 
         static readonly string[] Lines =
         {
-            "收件人：灯塔顶上的白鸽阿白。",
+            "",
             "磨坊窗台上，有一枚湿漉漉的小爪印。",
             "塔灯没灭。阿白还在等最后一位乘客。"
         };

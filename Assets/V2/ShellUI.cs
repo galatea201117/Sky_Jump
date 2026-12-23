@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using SkyJump;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +31,7 @@ namespace V2
         void Awake()
         {
             Build();
+            StartMenuMusic();
             ParseArgs();
             if (stage == 0 && V2Session.StartStage > 0)
             {
@@ -39,6 +40,35 @@ namespace V2
 
             V2Session.StartStage = 0;
             ShowStage(stage);
+        }
+
+        // 外壳场景本身没有音频：先用现成的主题曲循环作为标题页/模式选择的背景音乐。
+        void StartMenuMusic()
+        {
+            // Shell 场景只有相机、没有 AudioListener，场景里没有监听器时 AudioSource 不会出声，这里补上。
+            if (FindObjectOfType<AudioListener>() == null)
+            {
+                var cam = Camera.main != null ? Camera.main : FindObjectOfType<Camera>();
+                if (cam != null)
+                {
+                    cam.gameObject.AddComponent<AudioListener>();
+                }
+                else
+                {
+                    gameObject.AddComponent<AudioListener>();
+                }
+            }
+
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.volume = .32f;
+            var clip = Resources.Load<AudioClip>("PostTheme");
+            if (clip != null)
+            {
+                source.clip = clip;
+                source.Play();
+            }
         }
 
         void ParseArgs()

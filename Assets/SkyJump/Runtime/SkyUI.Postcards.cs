@@ -131,8 +131,9 @@ namespace SkyJump
             if (state == GameState.Playing)
             {
                 bookmarkText.text = $"{PostLetters.Name(route.Current)}  ·  铃 {route.BellCount}/3  ·  手记 J";
-                tipText.text = route.Chiming ? PostLetters.Bell(route.Notice) : PostLetters.Line(route.Current);
-                tip.gameObject.SetActive(game.Elapsed < route.NoticeUntil);
+                string tipLine = route.Chiming ? PostLetters.Bell(route.Notice) : PostLetters.Line(route.Current);
+                tipText.text = tipLine;
+                tip.gameObject.SetActive(game.Elapsed < route.NoticeUntil && !string.IsNullOrEmpty(tipLine));
             }
         }
 

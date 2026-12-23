@@ -45,7 +45,7 @@ namespace SkyJump
 
         public void Recenter(float playerY)
         {
-            transform.position = new Vector3(0, playerY + 2.35f, -10);
+            transform.position = new Vector3(0, playerY + 1.1f, -10);
             SetSky();
         }
 

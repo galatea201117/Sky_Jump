@@ -67,10 +67,14 @@ namespace SkyJump
         public CharacterFrames Frames => Character == Traveler.Fox ? fox : girl;
         public event Action Changed;
 
+        // 是否已经在山脚邮局读完并拿走两封信；没有信时白鸽不会触发结局。
+        public bool HasLetter { get; private set; }
+
         CloudPlatform checkpoint;
         CloudPlatform[] clouds;
         SkyPickup[] pickups;
         AudioSource audioSource;
+        InteractionController interaction;
 
         void Awake()
         {
@@ -81,6 +85,7 @@ namespace SkyJump
             }
 
             Instance = this;
+            interaction = gameObject.AddComponent<InteractionController>();
         }
 
         void Start()
@@ -121,6 +126,17 @@ namespace SkyJump
             Changed?.Invoke();
         }
 
+        // 重新开始本局（保持当前角色与剧情模式），用于没拿信到达白鸽后的提示确认。
+        public void RestartRun()
+        {
+            ResetWorld(GameState.Playing);
+        }
+
+        public void TakeLetter()
+        {
+            HasLetter = true;
+        }
+
         public void OpenLetter()
         {
             if (State != GameState.Menu)
@@ -141,10 +157,24 @@ namespace SkyJump
             }
         }
 
-        public void ToggleJournal() => ToggleOverlay(GameState.Journal);
+        public void ToggleJournal()
+        {
+            if (interaction != null && interaction.Busy)
+            {
+                return;
+            }
+
+            ToggleOverlay(GameState.Journal);
+        }
 
         public void HandleEscape()
         {
+            // 对话进行中不响应暂停/返回，避免半路打开菜单。
+            if (interaction != null && interaction.Busy)
+            {
+                return;
+            }
+
             // 选角与序章都直接回主菜单（合并版回外壳），不进入暂停。
             if (State == GameState.Menu || State == GameState.Prologue)
             {
@@ -227,8 +257,14 @@ namespace SkyJump
             Lives = MaxLives;
             Score = 0;
             Elapsed = 0;
+            HasLetter = false;
             checkpoint = firstCloud;
             audioSource.Stop();
+            if (interaction != null)
+            {
+                interaction.ResetForNewRun();
+            }
+
             route.ResetRoute();
             foreach (var item in pickups)
             {
@@ -336,6 +372,16 @@ namespace SkyJump
         {
             if (State != GameState.Playing)
             {
+                return;
+            }
+
+            if (!HasLetter)
+            {
+                if (interaction != null)
+                {
+                    interaction.ShowHint("信还在山脚邮局，先回去取了再来。", "按空格或点击重新开始", RestartRun);
+                }
+
                 return;
             }
 
